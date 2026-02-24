@@ -65,7 +65,7 @@ export function wordGeometry(word: string, depth = 0.22) {
     parts.push(extrude(path.toShapes(), depth, 0.014));
     x += g.w + 46;
   }
-  const m = mergeGeometries(parts.map((p) => p.toNonIndexed()), true)!;
+  const m = mergeGeometries(parts, true)!;
   // merge the per-letter face/side groups back into two materials
   m.clearGroups();
   let o = 0;
