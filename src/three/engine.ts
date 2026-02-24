@@ -61,7 +61,7 @@ export class Engine {
   pointer = new THREE.Vector2(); ptr = new THREE.Vector2();
   spin = 0; spinV = 0; dragging = false;
   hover = -1; lift = [0, 0, 0, 0];
-  stage = -1; running = false; raf = 0; last = 0; slow = 0; dpr = 1;
+  stage = -1; running = false; raf = 0; last = 0; slow = 0; dpr = 1; limit = 0;
   /** screen positions for the town labels, read by the page */
   labels: { x: number; y: number; on: number }[] = [];
   labelsOn = 0;
@@ -188,14 +188,18 @@ export class Engine {
   }
 
   resize() {
-    const c = this.o.canvas; this.w = c.clientWidth || 1; this.h = c.clientHeight || 1;
-    const a = this.w / this.h;
+    const c = this.o.canvas, w = c.clientWidth || 1, h = c.clientHeight || 1, limit = Math.min(window.devicePixelRatio || 1, this.o.low ? 1.5 : 1.75);
+    // Phones report a new window size whenever the address bar moves, but the canvas keeps its size. Rebuilding
+    // the picture then would cost a frame and undo the lower resolution of slow machines.
+    if (w === this.w && h === this.h && limit === this.limit) return;
+    if (limit !== this.limit) this.limit = this.dpr = limit;
+    this.w = w; this.h = h;
+    const a = w / h;
     this.narrow = a < 0.95;
     this.hh = this.narrow ? clamp(2.35 / a, 4.2, 5.2) : 4.1 * Math.max(1, 1.45 / a);
     this.hw = this.hh * a;
     this.dist = this.hh / Math.tan((this.camera.fov * Math.PI) / 360);
     this.camera.aspect = a; this.camera.updateProjectionMatrix();
-    this.dpr = Math.min(window.devicePixelRatio || 1, this.o.low ? 1.5 : 1.75);
     this.renderer.setPixelRatio(this.dpr); this.renderer.setSize(this.w, this.h, false);
     this.back.u.uAspect.value = a;
   }
