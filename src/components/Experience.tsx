@@ -102,8 +102,10 @@ export default function Experience() {
           if (d >= 0 || i === 0) t = i + 0.6 * Math.min(1, Math.max(0, d / b.pin)) + 0.4 * Math.min(1, Math.max(0, (d - b.pin) / vh));
           const enter = i === 0 ? 1 : Math.min(1, Math.max(0, (d + vh * 0.42) / (vh * 0.34)));
           const leave = i === box.length - 1 ? 0 : Math.min(1, Math.max(0, (d - b.pin - vh * 0.02) / (vh * 0.3)));
-          b.inner.style.opacity = String(enter * (1 - leave));
-          b.inner.style.visibility = enter * (1 - leave) < 0.01 ? "hidden" : "visible";
+          const shown = enter * (1 - leave);
+          b.inner.style.opacity = String(shown);
+          // Only see-through, not hidden: screen readers and the Tab key still have to find every chapter.
+          b.inner.style.pointerEvents = shown < 0.01 ? "none" : "";
         });
         E.target = t;
         const past = box.length ? y - (box[box.length - 1].top + box[box.length - 1].pin + vh) : -1;
