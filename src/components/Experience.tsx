@@ -47,7 +47,9 @@ export default function Experience() {
     };
 
     (async () => {
-      let E: Engine;
+      let E: Engine | undefined;
+      // Smooth scrolling is a nicety: without it the page scrolls like any other.
+      const smooth = calm ? undefined : import("lenis").then((m) => m.default, () => undefined);
       try {
         const { Engine } = await import("@/three/engine");
         if (dead || !canvas.current) return;
@@ -72,16 +74,21 @@ export default function Experience() {
         await E.load();
       } catch (err) {
         console.warn("3D scene unavailable, showing the flat version.", err);
+        E?.dispose();
         if (!dead) { setFlat(true); setReady(true); }
         return;
       }
+      const Smooth = await smooth;
       if (dead) { E.dispose(); return; }
+      start(E, Smooth);
+    })();
+
+    function start(E: Engine, Smooth?: typeof Lenis) {
       engine.current = E;
       (window as unknown as { __ride: Engine }).__ride = E;
 
-      if (!calm) {
-        const { default: Lenis } = await import("lenis");
-        const l = (lenis.current = new Lenis({ autoRaf: true, lerp: 0.11, anchors: false }));
+      if (Smooth) {
+        const l = (lenis.current = new Smooth({ autoRaf: true, lerp: 0.11, anchors: false }));
         clean.push(() => { l.destroy(); lenis.current = null; });
       }
 
@@ -141,8 +148,8 @@ export default function Experience() {
       E.start();
       setReady(true);
       E.introOn = true;
-      clean.push(() => E.dispose());
-    })();
+      clean.push(() => { engine.current = null; E.dispose(); });
+    }
 
     return () => { dead = true; clean.forEach((f) => f()); };
   }, []);
