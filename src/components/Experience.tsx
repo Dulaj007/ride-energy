@@ -15,6 +15,14 @@ const FAQ = [
   { q: "Who makes RIDE?", a: "Cargills Food & Beverage Ltd, part of Cargills (Ceylon) PLC. RIDE has been made in Sri Lanka since 2020." },
 ];
 
+/** Stands in for the 3D cans in the flat version */
+const poster = (
+  // eslint-disable-next-line @next/next/no-img-element -- a static site has no image service
+  <img className="poster" src="./cans.webp" alt="Four RIDE cans: Classic, Red Berry, Sugar Free and Glow Apple" width={1600} height={900} />
+);
+/** One can, cut out of the same picture. The browser only loads it when it is shown. */
+const still = (i: number) => <i className="still" aria-hidden="true" style={{ backgroundImage: "url(./cans.webp)", backgroundPosition: `${(i * 100) / 3}% 0` }} />;
+
 export default function Experience() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const engine = useRef<Engine | null>(null);
@@ -190,7 +198,7 @@ export default function Experience() {
       </nav>
 
       <main>
-        {flat && <img className="poster" src="./cans.webp" alt="Four RIDE cans: Classic, Red Berry, Sugar Free and Glow Apple" width={1600} height={900} />}
+        {flat ? poster : <noscript>{poster}</noscript>}
         <section id="top" className="chapter hero" data-chapter="0" style={{ ["--len" as string]: 1.7 }}>
           <div className="pin">
             <h1>Real Energy, made in Sri Lanka.</h1>
@@ -206,8 +214,9 @@ export default function Experience() {
             <div className="pin">
               <div className="copy">
                 <h2><span className="sr">{f.name}. </span>{f.line}</h2>
-                <p>{f.body}</p>
+                <p>{f.body}{f.hint && <span className="hint"> {f.hint}</span>}</p>
               </div>
+              {still(i)}
             </div>
           </section>
         ))}
@@ -249,6 +258,7 @@ export default function Experience() {
                 <a key={f.id} href={`#${f.slug}`} onClick={go(f.slug)} style={{ ["--ink" as string]: f.ink }}
                   onPointerEnter={() => engine.current && (engine.current.hover = i)} onPointerLeave={() => engine.current && (engine.current.hover = -1)}
                   onFocus={() => engine.current && (engine.current.hover = i)} onBlur={() => engine.current && (engine.current.hover = -1)}>
+                  {still(i)}
                   <span>{f.name}</span>
                 </a>
               ))}
