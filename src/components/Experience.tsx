@@ -33,10 +33,14 @@ export default function Experience() {
   const [flat, setFlat] = useState(false);
   const [stage, setStage] = useState(0);
 
-  const go = useCallback((id: string) => (e?: React.MouseEvent) => {
-    e?.preventDefault();
+  const go = useCallback((id: string) => (e: React.MouseEvent) => {
     const el = document.getElementById(id);
-    if (!el) return;
+    // Without the 3D scene a link is just a link, and Ctrl or Cmd still opens a new tab.
+    if (!el || !engine.current || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    // The rest of what a link does: a new address, a step for the Back button, and Tab goes on from there.
+    if (location.hash !== `#${id}`) history.pushState(null, "", `#${id}`);
+    el.focus({ preventScroll: true });
     const chapters = el.dataset.chapter !== undefined && el.dataset.chapter !== "0";
     // land inside the chapter, once its scene has settled
     const y = el.getBoundingClientRect().top + window.scrollY + (chapters ? Math.min(90, window.innerHeight * 0.1) : 0);
@@ -201,7 +205,7 @@ export default function Experience() {
 
       <main>
         {flat ? poster : <noscript>{poster}</noscript>}
-        <section id="top" className="chapter hero" data-chapter="0" style={{ ["--len" as string]: 1.7 }}>
+        <section id="top" tabIndex={-1} className="chapter hero" data-chapter="0" style={{ ["--len" as string]: 1.7 }}>
           <div className="pin">
             <h1>Real Energy, made in Sri Lanka.</h1>
             <div className="aside">
@@ -212,7 +216,7 @@ export default function Experience() {
         </section>
 
         {FLAVOURS.map((f, i) => (
-          <section key={f.id} id={f.slug} className={`chapter flavour ${f.id}`} data-chapter={i + 1} style={{ ["--len" as string]: 2.4, ["--ink" as string]: f.ink }}>
+          <section key={f.id} id={f.slug} tabIndex={-1} className={`chapter flavour ${f.id}`} data-chapter={i + 1} style={{ ["--len" as string]: 2.4, ["--ink" as string]: f.ink }}>
             <div className="pin">
               <div className="copy">
                 <h2><span className="sr">{f.name}. </span>{f.line}</h2>
@@ -223,7 +227,7 @@ export default function Experience() {
           </section>
         ))}
 
-        <section id="inside" className="chapter inside" data-chapter="5" style={{ ["--len" as string]: 2.8 }}>
+        <section id="inside" tabIndex={-1} className="chapter inside" data-chapter="5" style={{ ["--len" as string]: 2.8 }}>
           <div className="pin">
             <h2>Crack it open.</h2>
             <dl>
@@ -234,7 +238,7 @@ export default function Experience() {
           </div>
         </section>
 
-        <section id="road" className="chapter road" data-chapter="6" style={{ ["--len" as string]: 3.4 }}>
+        <section id="road" tabIndex={-1} className="chapter road" data-chapter="6" style={{ ["--len" as string]: 3.4 }}>
           <div className="pin">
             <div className="copy">
               <h2>1,800 km around the pearl.</h2>
@@ -243,7 +247,7 @@ export default function Experience() {
           </div>
         </section>
 
-        <section id="cricket" className="chapter cricket" data-chapter="7" style={{ ["--len" as string]: 2.3 }}>
+        <section id="cricket" tabIndex={-1} className="chapter cricket" data-chapter="7" style={{ ["--len" as string]: 2.3 }}>
           <div className="pin">
             <div className="copy">
               <h2>Official energy drink partner of Sri Lanka Cricket.</h2>
@@ -252,7 +256,7 @@ export default function Experience() {
           </div>
         </section>
 
-        <section id="lineup" className="chapter lineup" data-chapter="8" style={{ ["--len" as string]: 1.9 }}>
+        <section id="lineup" tabIndex={-1} className="chapter lineup" data-chapter="8" style={{ ["--len" as string]: 1.9 }}>
           <div className="pin">
             <h2>Pick your RIDE.</h2>
             <div className="cols">
@@ -269,7 +273,7 @@ export default function Experience() {
         </section>
       </main>
 
-      <section id="buy" className="solid buy">
+      <section id="buy" tabIndex={-1} className="solid buy">
         <div className="wrap">
           <div>
             <h2>Find a cold one near you.</h2>
