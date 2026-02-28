@@ -135,9 +135,11 @@ export default function Experience() {
 
       /* look around with the pointer, drag sideways to spin the can */
       let id = -1, px = 0, py = 0, lock = false;
+      const up = () => { id = -1; E.dragging = false; };
       on("pointermove", (e) => {
         if (e.pointerType === "mouse") E.pointer.set((e.clientX / window.innerWidth) * 2 - 1, 1 - (e.clientY / window.innerHeight) * 2);
         if (e.pointerId !== id) return;
+        if (!e.buttons) return up(); // released outside the window
         const dx = e.clientX - px, dy = e.clientY - py;
         if (!lock && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) lock = true;
         if (!lock) return;
@@ -145,10 +147,10 @@ export default function Experience() {
         E.spin += dx * 0.011; E.spinV = Math.max(-14, Math.min(14, dx * 0.55));
       });
       on("pointerdown", (e) => {
-        if ((e.target as Element).closest("a,button,details,.solid")) return;
+        // Only the main button: the menu of the right one can swallow the release, and the can would stick to the pointer.
+        if (e.button !== 0 || (e.target as Element).closest("a,button,details,.solid")) return;
         id = e.pointerId; px = e.clientX; py = e.clientY; lock = false; E.dragging = true;
       });
-      const up = () => { id = -1; E.dragging = false; };
       on("pointerup", up); on("pointercancel", up);
 
       measure();
