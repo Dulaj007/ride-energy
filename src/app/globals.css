@@ -50,6 +50,8 @@ h2 { font-size: clamp(1.7rem, 2.7vw, 2.7rem); }
 .site[data-stage="5"] .bar { --paper: #143806; }
 .site[data-stage="6"] .bar { --paper: #c9fbf8; }
 .site[data-stage="8"] .bar { --paper: #fffaf1; }
+/* the lower sections slide over the bar, unless somebody is using it with the keyboard */
+.site[data-past="true"] .bar:has(:focus-visible) { z-index: 7; background: #fffaf1; --ink: var(--blue); --paper: #fffaf1; }
 
 .hero .pin { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: end; gap: clamp(20px, 5vw, 90px); }
 .hero h1 { font-size: clamp(2rem, 4.1vw, 4rem); max-width: 12em; }

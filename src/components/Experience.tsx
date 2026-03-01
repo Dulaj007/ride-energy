@@ -128,10 +128,16 @@ export default function Experience() {
         });
         E.target = t;
         const past = box.length ? y - (box[box.length - 1].top + box[box.length - 1].pin + vh) : -1;
+        canvas.current!.closest<HTMLElement>(".site")!.dataset.past = String(past > 0);
         if (past > 0) E.stop(); else if (!document.hidden) E.start();
       };
       on("scroll", read, { passive: true });
       on("resize", measure);
+      // Tab can land on something in a chapter that is still faded out: go to where that chapter is in full view
+      on("focusin", (e) => {
+        const i = chapters.findIndex((c) => c !== e.target && c.contains(e.target as Node));
+        if (i >= 0) requestAnimationFrame(() => document.activeElement === e.target && Number(box[i].inner.style.opacity) < 0.9 && window.scrollTo({ top: box[i].top + (i ? box[i].pin * 0.5 : 0), behavior: "instant" }));
+      });
       document.fonts?.ready.then(() => !dead && measure());
       const vis = () => (document.hidden ? E.stop() : read());
       document.addEventListener("visibilitychange", vis);
