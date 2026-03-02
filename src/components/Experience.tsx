@@ -128,7 +128,7 @@ export default function Experience() {
         });
         E.target = t;
         const past = box.length ? y - (box[box.length - 1].top + box[box.length - 1].pin + vh) : -1;
-        canvas.current!.closest<HTMLElement>(".site")!.dataset.past = String(past > 0);
+        canvas.current!.closest<HTMLElement>(".site")!.dataset.past = String(past > -vh * 0.94);
         if (past > 0) E.stop(); else if (!document.hidden) E.start();
       };
       on("scroll", read, { passive: true });
@@ -178,7 +178,6 @@ export default function Experience() {
 
   return (
     <div className={`site${flat ? " flat" : ""}`} data-stage={stage} data-ready={ready}>
-      <canvas ref={canvas} className="scene" aria-hidden="true" />
       <div ref={towns} className="towns" aria-hidden="true">
         {TOWNS.map((t) => <span key={t} data-side={WEST.has(t) ? "w" : "e"} data-town={t}><b>{t}</b></span>)}
       </div>
@@ -210,6 +209,7 @@ export default function Experience() {
       </nav>
 
       <main>
+        <div className="scene" aria-hidden="true"><canvas ref={canvas} /></div>
         {flat ? poster : <noscript>{poster}</noscript>}
         <section id="top" tabIndex={-1} className="chapter hero" data-chapter="0" style={{ ["--len" as string]: 1.7 }}>
           <div className="pin">
