@@ -53,13 +53,15 @@ function tidy(p: THREE.Vector2[], tol: number): THREE.Vector2[] {
   return [...cut(0, m), ...cut(m, p.length)].map((i) => p[i]);
 }
 
-/** A word in the same heavy face as the small print on the can. Cap height = 1. */
+/** A word in the same heavy face as the small print on the can: capitals, digits, & and spaces. Cap height = 1. */
 export function wordGeometry(word: string, depth = 0.22) {
   const k = 1 / G.cap;
   let x = 0;
   const parts: THREE.BufferGeometry[] = [];
   for (const ch of word) {
+    if (ch === " ") { x += 500; continue; }
     const g = G.glyphs[ch];
+    if (!g) throw new Error(`There is no 3D letter for "${ch}" in "${word}"`);
     const path = new THREE.ShapePath();
     for (const c of contoursOf(g.p)) { const p = new THREE.Path(); trace(p, c, (a, b) => [(a + x) * k, b * k]); path.subPaths.push(new THREE.Path(tidy(p.getPoints(12), 0.0045))); }
     parts.push(extrude(path.toShapes(), depth, 0.014));
