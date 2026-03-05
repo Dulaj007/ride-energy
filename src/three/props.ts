@@ -113,7 +113,7 @@ export class Props {
 
   constructor(rich: boolean, ice: THREE.Texture) {
     this.fine = rich;
-    this.sets = [this.rocks(ice), this.berries(), this.ice(rich, ice), this.apples()];
+    this.sets = [this.rocks(), this.berries(), this.ice(rich, ice), this.apples()];
   }
 
   private set(slots: Slot[], make: (i: number) => THREE.Object3D, seed: number, spin = 0.25) {
@@ -129,7 +129,7 @@ export class Props {
   }
 
   /** Classic: splintered blue rock, taken from the mountains printed on the can */
-  private rocks(grain: THREE.Texture) {
+  private rocks() {
     const r = rng(31);
     const geos = Array.from({ length: 5 }, () => {
       const g = mergeVertices(new THREE.IcosahedronGeometry(1, 14).deleteAttribute("uv").deleteAttribute("normal"));
@@ -143,8 +143,7 @@ export class Props {
       }
       const n = g.toNonIndexed(); n.computeVertexNormals(); return n;
     });
-    const mats = ["#1c4fee", "#3f74ff", "#0d2ba6", "#6b9bff"].map((c) => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.16, metalness: 0.12, clearcoat: 1, clearcoatRoughness: 0.06, flatShading: true, normalMap: null, envMapIntensity: 1.3 }));
-    void grain;
+    const mats = ["#1c4fee", "#3f74ff", "#0d2ba6", "#6b9bff"].map((c) => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.16, metalness: 0.12, clearcoat: 1, clearcoatRoughness: 0.06, flatShading: true, envMapIntensity: 1.3 }));
     return this.set(
       [[-0.74, 0.66, -1.5, 0.66], [-0.98, -0.3, 1.2, 0.5], [-0.42, -0.42, 1.8, 0.24], [0.74, 0.62, -1, 0.72], [0.95, -0.36, 1, 0.62], [0.52, -0.5, 1.6, 0.4], [-0.44, 0.6, -3, 0.34], [0.34, 0.8, -2.5, 0.32], [-1.0, 0.86, -3, 0.5], [0.99, -0.56, -3, 0.8], [0.38, -0.86, 0, 0.3], [-0.46, 0.4, 2.2, 0.16], [0.4, 0.4, 2.2, 0.18]],
       (i) => new THREE.Mesh(geos[i % 5], mats[(i * 3) % 4]), 3, 0.3

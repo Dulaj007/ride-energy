@@ -97,7 +97,7 @@ export default function Experience() {
 
     function start(E: Engine, Smooth?: typeof Lenis) {
       engine.current = E;
-      (window as unknown as { __ride: Engine }).__ride = E;
+      if (process.env.NODE_ENV === "development") (window as unknown as { __ride: Engine }).__ride = E; // to try things in the console
 
       if (Smooth) {
         const l = (lenis.current = new Smooth({ autoRaf: true, lerp: 0.11, anchors: false }));
