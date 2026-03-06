@@ -4,10 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type Lenis from "lenis";
 import type { Engine } from "@/three/engine";
 import { FLAVOURS } from "@/data/flavours";
+import { TOWNS } from "@/data/towns";
 import Logo from "./Logo";
 
-const TOWNS = ["Colombo", "Mannar", "Jaffna", "Trincomalee", "Arugam Bay", "Tangalle", "Galle"];
-const WEST = new Set(["Colombo", "Mannar", "Jaffna", "Galle"]);
 const FAQ = [
   { q: "How much caffeine is in a can?", a: "80 mg in a 250 ml can. That is 32 mg in every 100 ml." },
   { q: "Who should not drink RIDE?", a: "RIDE is not recommended for children, pregnant or breastfeeding women, or anyone sensitive to caffeine." },
@@ -179,7 +178,7 @@ export default function Experience() {
   return (
     <div className={`site${flat ? " flat" : ""}`} data-stage={stage} data-ready={ready}>
       <div ref={towns} className="towns" aria-hidden="true">
-        {TOWNS.map((t) => <span key={t} data-side={WEST.has(t) ? "w" : "e"} data-town={t}><b>{t}</b></span>)}
+        {TOWNS.map((t) => <span key={t.name} data-side={t.side} data-town={t.name}><b>{t.name}</b></span>)}
       </div>
 
       <div className="loader" aria-hidden={ready} role="status">
