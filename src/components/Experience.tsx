@@ -101,6 +101,8 @@ export default function Experience() {
       if (Smooth) {
         const l = (lenis.current = new Smooth({ autoRaf: true, lerp: 0.11, anchors: false }));
         clean.push(() => { l.destroy(); lenis.current = null; });
+        // Back and Forward win over a glide that is still on its way
+        on("popstate", () => { l.stop(); l.start(); });
       }
 
       /* scroll position -> story time */
