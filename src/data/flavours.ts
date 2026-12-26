@@ -10,6 +10,8 @@ export interface Flavour {
   stack: string[];
   line: string;
   body: string;
+  /** only makes sense next to the 3D can */
+  hint?: string;
   /** backdrop: light pool, shade, and shadow colour */
   hi: string;
   lo: string;
@@ -33,7 +35,8 @@ export const FLAVOURS: Flavour[] = [
     words: ["CLAS", "SIC"],
     stack: ["CLASSIC"],
     line: "The blue can. Start here.",
-    body: "The signature RIDE. Drag the can to give it a spin.",
+    body: "The signature RIDE.",
+    hint: "Drag the can to give it a spin.",
     hi: "#2f66ff",
     lo: "#0a2196",
     deep: "#05104f",

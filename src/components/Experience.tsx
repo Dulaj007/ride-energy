@@ -15,6 +15,14 @@ const FAQ = [
   { q: "Who makes RIDE?", a: "Cargills Food & Beverage Ltd, part of Cargills (Ceylon) PLC. RIDE has been made in Sri Lanka since 2020." },
 ];
 
+/** Stands in for the 3D cans in the flat version */
+const poster = (
+  // eslint-disable-next-line @next/next/no-img-element -- a static site has no image service
+  <img className="poster" src="./cans.webp" alt="Four RIDE cans: Classic, Red Berry, Sugar Free and Glow Apple" width={1600} height={900} />
+);
+/** One can, cut out of the same picture. The browser only loads it when it is shown. */
+const still = (i: number) => <i className="still" aria-hidden="true" style={{ backgroundImage: "url(./cans.webp)", backgroundPosition: `${(i * 100) / 3}% 0` }} />;
+
 export default function Experience() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const engine = useRef<Engine | null>(null);
@@ -47,7 +55,9 @@ export default function Experience() {
     };
 
     (async () => {
-      let E: Engine;
+      let E: Engine | undefined;
+      // Smooth scrolling is a nicety: without it the page scrolls like any other.
+      const smooth = calm ? undefined : import("lenis").then((m) => m.default, () => undefined);
       try {
         const { Engine } = await import("@/three/engine");
         if (dead || !canvas.current) return;
@@ -72,16 +82,21 @@ export default function Experience() {
         await E.load();
       } catch (err) {
         console.warn("3D scene unavailable, showing the flat version.", err);
+        E?.dispose();
         if (!dead) { setFlat(true); setReady(true); }
         return;
       }
+      const Smooth = await smooth;
       if (dead) { E.dispose(); return; }
+      start(E, Smooth);
+    })();
+
+    function start(E: Engine, Smooth?: typeof Lenis) {
       engine.current = E;
       (window as unknown as { __ride: Engine }).__ride = E;
 
-      if (!calm) {
-        const { default: Lenis } = await import("lenis");
-        const l = (lenis.current = new Lenis({ autoRaf: true, lerp: 0.11, anchors: false }));
+      if (Smooth) {
+        const l = (lenis.current = new Smooth({ autoRaf: true, lerp: 0.11, anchors: false }));
         clean.push(() => { l.destroy(); lenis.current = null; });
       }
 
@@ -102,8 +117,10 @@ export default function Experience() {
           if (d >= 0 || i === 0) t = i + 0.6 * Math.min(1, Math.max(0, d / b.pin)) + 0.4 * Math.min(1, Math.max(0, (d - b.pin) / vh));
           const enter = i === 0 ? 1 : Math.min(1, Math.max(0, (d + vh * 0.42) / (vh * 0.34)));
           const leave = i === box.length - 1 ? 0 : Math.min(1, Math.max(0, (d - b.pin - vh * 0.02) / (vh * 0.3)));
-          b.inner.style.opacity = String(enter * (1 - leave));
-          b.inner.style.visibility = enter * (1 - leave) < 0.01 ? "hidden" : "visible";
+          const shown = enter * (1 - leave);
+          b.inner.style.opacity = String(shown);
+          // Only see-through, not hidden: screen readers and the Tab key still have to find every chapter.
+          b.inner.style.pointerEvents = shown < 0.01 ? "none" : "";
         });
         E.target = t;
         const past = box.length ? y - (box[box.length - 1].top + box[box.length - 1].pin + vh) : -1;
@@ -139,8 +156,8 @@ export default function Experience() {
       E.start();
       setReady(true);
       E.introOn = true;
-      clean.push(() => E.dispose());
-    })();
+      clean.push(() => { engine.current = null; E.dispose(); });
+    }
 
     return () => { dead = true; clean.forEach((f) => f()); };
   }, []);
@@ -181,7 +198,7 @@ export default function Experience() {
       </nav>
 
       <main>
-        {flat && <img className="poster" src="./cans.webp" alt="Four RIDE cans: Classic, Red Berry, Sugar Free and Glow Apple" width={1600} height={900} />}
+        {flat ? poster : <noscript>{poster}</noscript>}
         <section id="top" className="chapter hero" data-chapter="0" style={{ ["--len" as string]: 1.7 }}>
           <div className="pin">
             <h1>Real Energy, made in Sri Lanka.</h1>
@@ -197,8 +214,9 @@ export default function Experience() {
             <div className="pin">
               <div className="copy">
                 <h2><span className="sr">{f.name}. </span>{f.line}</h2>
-                <p>{f.body}</p>
+                <p>{f.body}{f.hint && <span className="hint"> {f.hint}</span>}</p>
               </div>
+              {still(i)}
             </div>
           </section>
         ))}
@@ -240,6 +258,7 @@ export default function Experience() {
                 <a key={f.id} href={`#${f.slug}`} onClick={go(f.slug)} style={{ ["--ink" as string]: f.ink }}
                   onPointerEnter={() => engine.current && (engine.current.hover = i)} onPointerLeave={() => engine.current && (engine.current.hover = -1)}
                   onFocus={() => engine.current && (engine.current.hover = i)} onBlur={() => engine.current && (engine.current.hover = -1)}>
+                  {still(i)}
                   <span>{f.name}</span>
                 </a>
               ))}

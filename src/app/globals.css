@@ -120,13 +120,26 @@ details p { padding: 0 0 24px; max-width: 34rem; font-size: 1.08rem; }
 .fill svg { display: block; width: 100%; color: rgb(255 255 255 / 0.18); }
 .fill svg + svg { position: absolute; inset: 0; color: var(--cream); clip-path: inset(calc((1 - var(--p)) * 100%) 0 0 0); transition: clip-path 0.5s; }
 
-/* flat version, when 3D cannot run */
-.poster { display: none; }
-.flat .scene, .flat .towns { display: none; }
-.flat .poster { display: block; width: 100%; height: auto; }
-.flat .chapter { height: auto; background: var(--flat, var(--blue)); }
-.flat .pin { position: static; height: auto; min-height: 70vh; }
-.flat .red { --flat: #c20a14; } .flat .cyan { --flat: #3cc3e6; } .flat .apple { --flat: #9be03a; } .flat .inside { --flat: #143806; } .flat .road { --flat: #45cdd6; } .flat .lineup { --flat: var(--cream); }
+/* flat version, when 3D cannot run or there is no JavaScript (the script in layout.tsx sets .js) */
+.poster, .still { display: none; }
+.site:is(.flat, html:not(.js) *) {
+  .scene, .towns, .loader, .picker, .hint { display: none; }
+  .poster { display: block; width: 100%; height: auto; padding-top: clamp(0px, 72px - 6vw, 48px); background: var(--cream); }
+  .bar { position: absolute; --ink: var(--blue); --paper: #fff; }
+  .chapter { height: auto; background: var(--flat, var(--blue)); }
+  .pin { position: static; height: auto; padding-block: clamp(56px, 9vw, 120px); }
+  .red { --flat: #c20a14; } .cyan { --flat: #3cc3e6; } .apple { --flat: #9be03a; } .inside { --flat: #143806; } .road { --flat: #45cdd6; } .lineup { --flat: var(--cream); }
+  .still { display: block; flex: none; width: clamp(110px, 22vw, 250px); aspect-ratio: 4 / 9; border-radius: 12px; background-size: 400% 100%; }
+  .flavour .pin { align-items: center; justify-content: space-between; gap: 24px; padding-block: clamp(28px, 5vw, 64px); }
+  .flavour .sr { position: static; display: block; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; font-size: clamp(1.9rem, 7vw, 6rem); line-height: 0.95; margin-bottom: 0.3em; }
+  .flavour .copy { max-width: 40rem; }
+  .cricket .copy { max-width: 40rem; }
+  .inside .pin { gap: 28px; }
+  .cols { margin-top: 28px; }
+  .cols a { flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 0 0 clamp(24px, 4vw, 56px); color: var(--blue); }
+  .cols .still { width: 100%; border-radius: 0; margin-bottom: 16px; }
+  .cols span { padding-inline: 6px; }
+}
 
 @media (max-width: 900px) {
   .bar nav { display: none; }
