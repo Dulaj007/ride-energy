@@ -138,6 +138,36 @@ describe("the site", { timeout: 900_000 }, () => {
     await readable(page);
   });
 
+  it("gives people with a mouse a drop of RIDE instead of the arrow", async () => {
+    // Without the 3D scene, because software that draws it is so slow that the arrow stays.
+    const plain = await chromium.launch({ channel: "chrome", args: ["--disable-3d-apis"] });
+    try {
+      const { page, ready } = await visit({ from: plain, viewport: { width: 1200, height: 760 } });
+      await ready();
+      const held = (page) => page.evaluate(() => document.documentElement.hasAttribute("data-pointer"));
+      const liquid = () => page.evaluate(() => document.querySelector(".pointer").style.getPropertyValue("--liquid"));
+      assert.equal(await held(page), false, "the arrow stays until the mouse moves");
+      await page.mouse.move(500, 200);
+      await page.mouse.move(520, 220);
+      assert.equal(await held(page), true);
+      assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector("main")).cursor), "none");
+      const { x, y } = await page.evaluate(() => document.querySelector(".hand").getBoundingClientRect());
+      assert.deepEqual([x, y], [520, 220], "the middle of the drop is where people click");
+      const blue = await liquid();
+
+      await page.locator(".cols a").nth(1).hover();
+      assert.equal(await page.locator(".pointer[data-over]").count(), 1, "a ring shows what can be clicked");
+      assert.notEqual(await liquid(), blue, "it is the drink of the can under it");
+
+      const touch = await visit({ from: plain, viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true });
+      await touch.ready();
+      await touch.page.touchscreen.tap(200, 300);
+      assert.equal(await held(touch.page), false);
+    } finally {
+      await plain.close();
+    }
+  });
+
   it("can be read without JavaScript", async () => {
     const { page } = await visit({ javaScriptEnabled: false });
     await readable(page);
