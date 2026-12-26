@@ -223,7 +223,8 @@ export class Engine {
     if (this.slow > 27 && this.dpr > 0.8 && this.introOn && this.intro >= 1) { this.dpr = Math.max(0.8, this.dpr * 0.82); this.renderer.setPixelRatio(this.dpr); this.slow = 16; }
     if (!this.o.still) this.time += dt;
     if (this.introOn) this.intro = this.o.still ? 1 : Math.min(1, this.intro + dt / 1.9);
-    this.T += (this.target - this.T) * (1 - Math.exp(-dt * 9));
+    // The real time, not the capped one: on a slow computer the picture has to keep up with the text.
+    this.T += (this.target - this.T) * (1 - Math.exp(-Math.min(1, ms / 1000) * 9));
     this.ptr.lerp(this.pointer, 1 - Math.exp(-dt * 4));
     if (!this.dragging) { this.spin += this.spinV * dt; this.spinV *= Math.exp(-dt * 2.2); const home = Math.round(this.spin / TAU) * TAU; this.spin += (home - this.spin) * (1 - Math.exp(-dt * 1.6)) * (Math.abs(this.spinV) < 1.2 ? 1 : 0); }
     for (let i = 0; i < 4; i++) this.lift[i] += ((this.hover === i ? 1 : 0) - this.lift[i]) * (1 - Math.exp(-dt * 7));

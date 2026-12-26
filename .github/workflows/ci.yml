@@ -27,4 +27,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm test
       - run: npm run build
+      - name: Use the finished site in Chrome
+        run: npm run test:browser
