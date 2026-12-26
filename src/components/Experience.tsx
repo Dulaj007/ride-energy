@@ -6,6 +6,7 @@ import type { Engine } from "@/three/engine";
 import { FLAVOURS } from "@/data/flavours";
 import { TOWNS } from "@/data/towns";
 import Logo from "./Logo";
+import Pointer from "./Pointer";
 
 const FAQ = [
   { q: "How much caffeine is in a can?", a: "80 mg in a 250 ml can. That is 32 mg in every 100 ml." },
@@ -203,7 +204,7 @@ export default function Experience() {
 
       <nav className="picker" aria-label="Choose a flavour" data-show={inFlavours}>
         {FLAVOURS.map((f, i) => (
-          <a key={f.id} href={`#${f.slug}`} onClick={go(f.slug)} aria-current={stage === i + 1 ? "true" : undefined} tabIndex={inFlavours ? 0 : -1} style={{ ["--c" as string]: f.id === "apple" ? "#17181a" : f.hi }}>
+          <a key={f.id} href={`#${f.slug}`} data-drink={i} onClick={go(f.slug)} aria-current={stage === i + 1 ? "true" : undefined} tabIndex={inFlavours ? 0 : -1} style={{ ["--c" as string]: f.id === "apple" ? "#17181a" : f.hi }}>
             <i /><span>{f.name}</span>
           </a>
         ))}
@@ -268,7 +269,7 @@ export default function Experience() {
             <h2>Pick your RIDE.</h2>
             <div className="cols">
               {FLAVOURS.map((f, i) => (
-                <a key={f.id} href={`#${f.slug}`} onClick={go(f.slug)} style={{ ["--ink" as string]: f.ink }}
+                <a key={f.id} href={`#${f.slug}`} data-drink={i} onClick={go(f.slug)} style={{ ["--ink" as string]: f.ink }}
                   onPointerEnter={() => engine.current && (engine.current.hover = i)} onPointerLeave={() => engine.current && (engine.current.hover = -1)}
                   onFocus={() => engine.current && (engine.current.hover = i)} onBlur={() => engine.current && (engine.current.hover = -1)}>
                   {still(i)}
@@ -310,6 +311,7 @@ export default function Experience() {
           </div>
         </div>
       </footer>
+      <Pointer stage={stage} />
     </div>
   );
 }

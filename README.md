@@ -25,6 +25,10 @@ One can leads through the whole page. It takes a new colour for every flavour, o
 | ![A cricket ball flies past the can towards the wicket](docs/cricket.webp) | ![Four cans side by side, each in front of its colour](docs/line-up.webp) |
 | **Cricket.** A ball with a real seam, and bails that fly. | **The line-up.** Pick one and the page takes you back to it. |
 
+With a mouse you hold a drop of the drink you are looking at. It leaves a ribbon behind, splashes when you click, turns red on the road around the island and becomes a cricket ball in front of the wicket.
+
+![The pointer: a blue drop, a red one that splashes, the route colour on the island, and a cricket ball](docs/pointer.webp)
+
 On phones the letters move above the can, and the textures and the ice get lighter.
 
 ![Three phones: Glow Apple, the island and the line-up](docs/phones.webp)
@@ -45,7 +49,7 @@ npm run dev            # http://localhost:3000
 | `npm start` | Serves `out/` on http://localhost:4000 |
 | `npm run lint`, `npm run typecheck` | ESLint and TypeScript |
 | `npm test` | Unit tests for the content, the letters and the movement |
-| `npm run test:browser` | Uses the built site in your Chrome: links, keyboard, phone, no 3D, no JavaScript |
+| `npm run test:browser` | Uses the built site in your Chrome: links, keyboard, mouse, phone, no 3D, no JavaScript |
 
 Every pull request has to pass the checks, the build and both kinds of tests.
 
@@ -60,6 +64,8 @@ Every pull request has to pass the checks, the build and both kinds of tests.
 | Can labels | `public/tex/*.webp` (`-l` for desktop, `-m` for phones) |
 | Camera and timing of the chapters | `src/three/engine.ts` |
 | Backdrop colours of the later chapters | `src/three/stage.ts` |
+| Icons for browser tabs and home screens | `tools/icons.mjs`, then `node tools/icons.mjs` |
+| Name and texts for search engines and link previews | `src/app/layout.tsx`, `public/manifest.webmanifest` |
 
 **Labels.** Each label is one flat picture that wraps the whole can, 3072 × 2304 px. The front of the can is at 25% and 75% of the width. The current files were rebuilt from small product photos. Replace them with an export of the print artwork in the same size and with the same name.
 
@@ -72,7 +78,7 @@ Next.js 16 and React 19 for the page, three.js for the picture, Lenis for smooth
 ```
 src/
   app/              page, styles
-  components/       all texts, and the link between scrolling and the picture
+  components/       all texts, the pointer, and the link between scrolling and the picture
   data/             flavours, towns, outlines of the island and the letters
   three/
     engine.ts       scroll position -> can, camera and light, once per frame
@@ -84,6 +90,7 @@ src/
     ball.ts         cricket ball and wicket
     env.ts          the studio light that the metal reflects
     stage.ts        backdrop
+tools/              makes the icons
 tests/              unit tests, and a visit to the finished site in Chrome
 ```
 
