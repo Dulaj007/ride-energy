@@ -57,7 +57,7 @@ export class Engine {
   rim = new THREE.DirectionalLight("#ffffff", 1.4);
   floor: THREE.Mesh;
   T = 0; target = 0; time = 0; intro = 0; introOn = false;
-  w = 1; h = 1; hw = 7; hh = 4.1; dist = 17.7; narrow = false;
+  w = 1; h = 1; hw = 7; hh = 4.1; dist = 17.7; narrow = false; shallow = false;
   pointer = new THREE.Vector2(); ptr = new THREE.Vector2();
   spin = 0; spinV = 0; dragging = false;
   hover = -1; lift = [0, 0, 0, 0];
@@ -196,6 +196,7 @@ export class Engine {
     this.w = w; this.h = h;
     const a = w / h;
     this.narrow = a < 0.95;
+    this.shallow = !this.narrow && h < 480; // a phone on its side: the text needs the lower half
     this.hh = this.narrow ? clamp(2.35 / a, 4.2, 5.2) : 4.1 * Math.max(1, 1.45 / a);
     this.hw = this.hh * a;
     this.dist = this.hh / Math.tan((this.camera.fov * Math.PI) / 360);
@@ -228,7 +229,7 @@ export class Engine {
   snap(T: number, time = 3) { this.T = this.target = T; this.time = time; this.intro = 1; this.introOn = true; this.frame(); }
 
   frame() {
-    const { T, time, hw, hh, dist, narrow, can } = this, still = this.o.still;
+    const { T, time, hw, hh, dist, narrow, shallow, can } = this, still = this.o.still;
     const n = narrow;
 
     /* ---- backdrop ---- */
@@ -258,10 +259,10 @@ export class Engine {
     let cs = n ? 2.6 : 1, slot = 0, total = 1, cap = 1;
     do { // on tall screens the can outgrows its slot, as far as the height allows
       slot = (2 / CAN_H) * cs; total = L[0].x + slot + L[1].x + L[2].x + gap * 2 + 0.07;
-      cap = Math.min((hw * 2 * (n ? 0.94 : 0.86)) / total, hh * 1.12); cs -= 0.1;
+      cap = Math.min((hw * 2 * (n ? 0.94 : 0.86)) / total, hh * (shallow ? 0.84 : 1.12)); cs -= 0.1;
     } while (n && cs > 1 && cap * (cs + 0.1) > hh * 0.86);
     cs = n ? cs + 0.1 : 1;
-    const baseY = n ? hh * 0.24 - cap * 0.5 : -cap / 2 + hh * 0.12;
+    const baseY = n ? hh * 0.24 - cap * 0.5 : -cap / 2 + hh * (shallow ? 0.28 : 0.12);
     const out = ss(0.12, 0.95, T);
     const x = (-total * cap) / 2;
     const xs = [x, x + (L[0].x + gap + slot + gap) * cap, x + (L[0].x + gap * 2 + slot + L[1].x + 0.07) * cap];
@@ -283,7 +284,7 @@ export class Engine {
     const S = n ? 0.7 * u : Math.min(1, (hh / 4.1) * 0.98), cy = n ? -0.28 * u : 0.1;
     const sway = still ? 0 : Math.sin(time * 0.7) * 0.06;
     const lidS = n ? 1.12 * u : 1.5, rideS = n ? 0.15 : 0.19;
-    const spacing = (hw * 2) / 4, lineS = Math.min((spacing * (n ? 0.88 : 0.5)) / 2, (hh * (n ? 0.98 : 1.12)) / CAN_H), lineY = n ? hh * 0.02 : -hh * 0.06;
+    const spacing = (hw * 2) / 4, lineS = Math.min((spacing * (n ? 0.88 : 0.5)) / 2, (hh * (n || shallow ? 0.98 : 1.12)) / CAN_H), lineY = n ? hh * 0.02 : -hh * (shallow ? 0.2 : 0.06);
     const K = (a: number, f: number, ins: number, crk: number, line: number): [number, number][] => [[0, a], [0.95, f], [4.62, f], [5.04, ins], [5.6, ins], [ISLAND, ins], [ISLAND + 0.62, crk], [CRICKET, crk], [CRICKET + 0.6, crk], [LINEUP, line]];
     let cx = track(T, K(slotX, 0, 0, n ? 0.42 : hw * 0.36, -1.5 * spacing));
     let ty = track(T, K(hy, cy, n ? -1.0 * u : -1.75, n ? 0.75 * u : 0, lineY)) + (T > 0.5 && T < 5 ? sway : 0);

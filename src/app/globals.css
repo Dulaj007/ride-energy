@@ -21,10 +21,12 @@ section:focus { outline: none; } /* links move the focus to their section */
 .site[data-stage="3"], .site[data-stage="6"] { --ink: #04222d; }
 .site[data-stage="4"] { --ink: #0d1a05; }
 .site[data-stage="8"] { --ink: var(--blue); }
-.scene { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; display: block; }
+/* stays in place behind all chapters, and leaves together with the last one */
+.scene { position: absolute; inset: 0; pointer-events: none; }
+.scene canvas { position: sticky; top: 0; width: 100%; height: 100vh; height: 100lvh; display: block; }
 
 /* chapters: each pins one screen while its scene plays */
-main { position: relative; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+main { position: relative; padding-bottom: calc(100lvh - 100svh); touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
 main:active { cursor: grabbing; }
 .chapter { height: calc(var(--len) * 100vh); height: calc(var(--len) * 100svh); color: var(--ink); }
 .pin { position: sticky; top: 0; height: 100vh; height: 100svh; padding: 88px var(--edge) clamp(24px, 4.5vh, 48px); }
@@ -37,7 +39,7 @@ h2 { font-size: clamp(1.7rem, 2.7vw, 2.7rem); }
 .btn:hover { transform: translateY(-3px); }
 .btn:active { transform: translateY(1px); }
 
-.bar { position: fixed; z-index: 5; inset: 0 0 auto; display: flex; align-items: center; gap: clamp(16px, 3vw, 40px); padding: 18px var(--edge); color: var(--ink); transition: color 0.4s; pointer-events: none; }
+.bar { position: fixed; z-index: 5; inset: 0 0 auto; display: flex; align-items: center; gap: clamp(16px, 3vw, 40px); padding: 18px var(--edge); color: var(--ink); transition: color 0.4s, opacity 0.25s; pointer-events: none; }
 .bar > * { pointer-events: auto; }
 .brand { display: block; width: 92px; }
 .brand svg { display: block; width: 100%; }
@@ -50,7 +52,9 @@ h2 { font-size: clamp(1.7rem, 2.7vw, 2.7rem); }
 .site[data-stage="5"] .bar { --paper: #143806; }
 .site[data-stage="6"] .bar { --paper: #c9fbf8; }
 .site[data-stage="8"] .bar { --paper: #fffaf1; }
-/* the lower sections slide over the bar, unless somebody is using it with the keyboard */
+/* the bar leaves with the last chapter, unless somebody is using it with the keyboard */
+.site[data-past="true"] .bar:not(:has(:focus-visible)) { opacity: 0; }
+.site[data-past="true"] .bar:not(:has(:focus-visible)) > * { pointer-events: none; }
 .site[data-past="true"] .bar:has(:focus-visible) { z-index: 7; background: #fffaf1; --ink: var(--blue); --paper: #fffaf1; }
 
 .hero .pin { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: end; gap: clamp(20px, 5vw, 90px); }
@@ -88,7 +92,7 @@ h2 { font-size: clamp(1.7rem, 2.7vw, 2.7rem); }
 
 .lineup { --ink: var(--blue); }
 .lineup .pin { padding-inline: 0; padding-bottom: 0; display: flex; flex-direction: column; }
-.lineup h2 { padding-inline: var(--edge); font-size: clamp(2.2rem, 5.6vw, 5.2rem); text-align: center; }
+.lineup h2 { padding-inline: var(--edge); font-size: clamp(2.2rem, min(5.6vw, 14vh - 2rem), 5.2rem); text-align: center; }
 .cols { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 6px; }
 .cols a { display: flex; align-items: flex-end; justify-content: center; padding: 0 6px clamp(20px, 4vh, 40px); color: var(--ink); text-decoration: none; text-align: center; }
 .cols span { font-size: clamp(0.9rem, 1.9vw, 1.7rem); line-height: 1.1; }
@@ -174,6 +178,28 @@ details p { padding: 0 0 24px; max-width: 34rem; font-size: 1.08rem; }
   .inside dl { grid-template-columns: repeat(3, auto); gap: 10px; }
   .inside dd { font-size: clamp(1.15rem, 6vw, 2.6rem); }
   .inside dt { font-size: 0.9rem; }
+}
+/* small and old phones */
+@media (max-aspect-ratio: 95/100) and (max-height: 620px) {
+  body { font-size: 14.5px; }
+  .hero h1, .road h2, .cricket h2 { font-size: 1.5rem; }
+  .flavour h2 { font-size: 1.3rem; }
+  .btn.big { min-height: 46px; }
+}
+/* phones on their side: the same limit as in the 3D layout */
+@media (min-aspect-ratio: 95/100) and (max-height: 479px) {
+  body { font-size: 15px; }
+  .pin { padding-top: 62px; padding-bottom: 20px; }
+  .hero h1 { font-size: 1.55rem; }
+  .hero .aside { gap: 10px; }
+  .btn.big { min-height: 44px; }
+  .flavour h2 { font-size: 1.3rem; }
+  .flavour .copy { max-width: 14rem; }
+  .road .copy { max-width: 36vw; }
+  .road h2 { font-size: 1.5rem; }
+  .copy p { margin-top: 0.5rem; }
+  .lineup h2 { font-size: 1.6rem; }
+  .cols a { padding-bottom: 12px; }
 }
 @media (max-width: 430px) { .picker i { display: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
