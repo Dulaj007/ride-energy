@@ -9,6 +9,7 @@ const text = localFont({ src: "../fonts/archivo-var.woff2", variable: "--font-te
 export const metadata: Metadata = {
   title: "RIDE energy drink",
   description: "RIDE is an energy drink made in Sri Lanka by Cargills. Classic, Red Berry, Sugar Free and Glow Apple, in a 250 ml can.",
+  icons: "./icon.svg", // relative, so it is also found in a sub-folder
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0a2196" };
 

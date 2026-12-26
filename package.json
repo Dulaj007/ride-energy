@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "npx serve out",
-    "build:preview": "PREVIEW=1 next build",
+    "start": "node scripts/serve.mjs",
+    "build:preview": "next build",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit"
   },

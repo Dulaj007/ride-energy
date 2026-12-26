@@ -207,7 +207,12 @@ export class Engine {
 
   start() { if (this.running) return; this.running = true; this.last = performance.now(); this.raf = requestAnimationFrame(this.loop); }
   stop() { this.running = false; cancelAnimationFrame(this.raf); }
-  dispose() { this.stop(); this.renderer.dispose(); }
+  dispose() {
+    this.stop();
+    this.scene.traverse((x) => { if (x instanceof THREE.Mesh) { x.geometry.dispose(); [x.material].flat().forEach((m: THREE.Material) => m.dispose()); } });
+    this.maps.forEach((m) => m.dispose()); this.scene.environment?.dispose();
+    this.renderer.dispose();
+  }
 
   private loop = (now: number) => {
     if (!this.running) return;
@@ -279,7 +284,7 @@ export class Engine {
     fm.opacity = 0.42 * (1 - ss(0.05, 0.4, T)); fm.color.set(deep); this.floor.visible = fm.opacity > 0.01;
 
     /* ---- the can ---- */
-    const drop = back((this.intro - 0.42) / 0.5), heroS = (cap * cs) / CAN_H;
+    const heroS = (cap * cs) / CAN_H;
     const hy = baseY + (cap * cs) / 2 + (1 - ss(0.42, 0.74, this.intro)) * hh * 2.6 + (n ? -(cap * cs - cap) * 0.5 : 0);
     const S = n ? 0.7 * u : Math.min(1, (hh / 4.1) * 0.98), cy = n ? -0.28 * u : 0.1;
     const sway = still ? 0 : Math.sin(time * 0.7) * 0.06;
@@ -308,7 +313,7 @@ export class Engine {
     can.group.scale.setScalar(sc);
     can.group.rotation.set(rx + (still ? 0 : py * 0.05), 0, rz);
     can.body.rotation.y = ry + this.spin * (T < 7.6 ? 1 : 0) + px * 0.16;
-    if (T < 0.4) { const sq = Math.sin(clamp((this.intro - 0.72) / 0.2) * Math.PI) * 0.045; can.group.scale.set(sc * (1 + sq), sc * (1 - sq), sc * (1 + sq)); can.group.position.y -= sq * 2.6 * sc; void drop; }
+    if (T < 0.4) { const sq = Math.sin(clamp((this.intro - 0.72) / 0.2) * Math.PI) * 0.045; can.group.scale.set(sc * (1 + sq), sc * (1 - sq), sc * (1 + sq)); can.group.position.y -= sq * 2.6 * sc; }
     can.wet(track(T, [[0, 0.3], [1, 0.45], [2.6, 0.5], [3, 1.0], [3.6, 1.0], [4, 0.5], [5, 0.35], [8, 0.2]]));
     can.open(ss(INSIDE + 0.06, INSIDE + 0.3, T) * (1 - ss(INSIDE + 0.75, ISLAND, T)));
 
