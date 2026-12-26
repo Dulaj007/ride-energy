@@ -1,3 +1,5 @@
+import Experience from "@/components/Experience";
+
 export default function Page() {
-  return <h1>RIDE</h1>;
+  return <Experience />;
 }
