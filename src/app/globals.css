@@ -17,6 +17,30 @@ a { color: inherit; }
 section:focus { outline: none; } /* links move the focus to their section */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+/* a drop of the drink instead of the arrow, only with a mouse: see Pointer.tsx */
+.pointer { position: fixed; inset: 0; z-index: 30; overflow: clip; pointer-events: none; visibility: hidden; }
+.pointer canvas { position: absolute; width: 100%; height: 100%; }
+.hand { position: absolute; will-change: transform; }
+.hand span { position: absolute; border-radius: 50%; transition: scale 0.3s cubic-bezier(0.2, 1.7, 0.4, 1), opacity 0.15s; }
+.drop { inset: -12px; background: radial-gradient(circle at 34% 30%, #fff 0 9%, transparent 24%), radial-gradient(circle at 40% 36%, var(--light), var(--liquid) 68%); box-shadow: 0 0 0 2px #f6eee2, 0 3px 8px rgb(0 0 0 / 0.35); scale: calc(1 + var(--pull, 0)) calc(1 - var(--pull, 0) * 0.7); }
+.drop svg { display: block; width: 100%; opacity: 0; }
+[data-ball] .drop { inset: -16px; box-shadow: 0 3px 9px rgb(0 0 0 / 0.4); scale: 1; }
+[data-ball] .drop svg { opacity: 1; }
+/* the rim of a can: silver, seen from above */
+.rim { inset: -32px; background: conic-gradient(from 20deg, #fff, #8d97a5, #f4f7fa, #7a8492, #fff, #99a3b0, #eef2f6, #87919e, #fff); mask: radial-gradient(closest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); scale: 0.4; opacity: 0; }
+[data-over] .rim { scale: 1; opacity: 1; }
+[data-over] .drop { scale: 0.5; }
+/* two small arrows while the can is held: it turns sideways */
+.hand .sides { inset: -9px -34px; border-radius: 0; opacity: 0; scale: 0.5 1; }
+.sides::before, .sides::after { content: ""; position: absolute; top: 3px; width: 9px; height: 9px; border: solid #f6eee2; border-width: 3px 0 0 3px; rotate: -45deg; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.4)); }
+.sides::after { right: 0; rotate: 135deg; }
+[data-grab][data-down] .sides { opacity: 1; scale: 1; }
+[data-down] .drop { scale: 1.25 0.8; }
+[data-down] .rim { scale: 0.82; }
+[data-pointer] .pointer { visibility: visible; }
+[data-pointer] body, [data-pointer] body * { cursor: none; }
+@media (prefers-reduced-motion: reduce) { .hand span { transition: none; } }
+
 .site { --ink: #fff; }
 .site[data-stage="3"], .site[data-stage="6"] { --ink: #04222d; }
 .site[data-stage="4"] { --ink: #0d1a05; }
