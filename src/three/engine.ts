@@ -30,6 +30,11 @@ const SPOUT: RibbonShape[] = [
   { turns: 1.2, phase: 3.5, y0: -0.6, y1: 5.2, rad: 1.25, flare: 1.4, width: 0.5, thick: 0.18, seed: 17 },
 ];
 
+/** one moment of every chapter, each with everything of that chapter in the picture */
+const REHEARSAL = [HERO, FLAVOUR0, FLAVOUR0 + 1, FLAVOUR0 + 2, FLAVOUR0 + 3, INSIDE + 0.3, ISLAND + 0.3, CRICKET + 0.2, LINEUP + 0.2];
+/** lets the browser draw the loading screen between two heavy steps */
+const breath = () => new Promise((r) => setTimeout(r, 0));
+
 export interface EngineOptions { canvas: HTMLCanvasElement; base: string; low: boolean; still: boolean; onProgress: (p: number) => void; onStage: (i: number) => void; onFrame?: (e: Engine) => void }
 
 export class Engine {
@@ -56,11 +61,12 @@ export class Engine {
   pointer = new THREE.Vector2(); ptr = new THREE.Vector2();
   spin = 0; spinV = 0; dragging = false;
   hover = -1; lift = [0, 0, 0, 0];
-  stage = -1; running = false; raf = 0; last = 0; slow = 0; dpr = 1;
+  stage = -1; running = false; raf = 0; last = 0; slow = 0; dpr = 1; limit = 0;
   /** screen positions for the town labels, read by the page */
   labels: { x: number; y: number; on: number }[] = [];
   labelsOn = 0;
   private flavour = -1;
+  private rehearsing = false;
   private c1 = new THREE.Color(); private c2 = new THREE.Color(); private v = new THREE.Vector3(); private look = new THREE.Vector3(); private m = new THREE.Matrix4(); private m2 = new THREE.Matrix4();
 
   constructor(private o: EngineOptions) {
@@ -93,18 +99,18 @@ export class Engine {
   async load() {
     const { o } = this;
     let done = 0;
-    const total = FLAVOURS.length + 2;
+    const total = FLAVOURS.length + 1 + REHEARSAL.length;
     const tick = () => o.onProgress(++done / total);
+    // The labels download while the shapes are made and the graphics driver builds the shaders.
     const loader = new THREE.TextureLoader();
-    this.maps = await Promise.all(
-      FLAVOURS.map(async (f) => {
-        const t = await loader.loadAsync(`${o.base}tex/${f.id}-${o.low ? "m" : "l"}.webp`);
+    const labels = Promise.all(
+      FLAVOURS.map((f) => new Promise<void>((done, fail) => {
+        const t = loader.load(`${o.base}tex/${f.id}-${o.low ? "m" : "l"}.webp`, () => { tick(); done(); }, undefined, () => fail(new Error(`The label "${f.id}" is missing`)));
         t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = o.low ? 4 : 12;
-        tick();
-        return t;
-      })
+        this.maps.push(t);
+      }))
     );
-    const breath = () => new Promise((r) => setTimeout(r, 0));
+    labels.catch(() => {}); // reported below, where it is awaited
     await breath();
     const beads = dropletNormals(o.low ? 512 : 1024); beads.repeat.set(4, 3);
     const grain = grainNormals();
@@ -144,24 +150,56 @@ export class Engine {
     this.ball = cricketBall(grain); this.stumps = wicket(); this.scene.add(this.ball.tilt, this.stumps.group);
     tick();
     this.resize();
-    // upload everything now, so nothing hitches mid-scroll
-    this.maps.forEach((m) => this.renderer.initTexture(m));
-    const vis: [THREE.Object3D, boolean][] = [];
-    this.scene.traverse((x) => { vis.push([x, x.visible]); x.visible = true; });
-    try { await this.renderer.compileAsync(this.scene, this.camera); } catch { /* compiled on first use instead */ }
-    vis.forEach(([x, on]) => (x.visible = on));
-    tick();
+    // prepare everything now, so nothing hitches mid-scroll
+    const shaders = this.buildShaders();
+    await labels;
+    for (const m of this.maps) { this.renderer.initTexture(m); await breath(); }
+    await shaders;
+    await this.rehearse(tick);
+  }
+
+  private async buildShaders() {
+    const r = this.renderer, was: [THREE.Object3D, boolean][] = [];
+    this.scene.traverse((x) => { was.push([x, x.visible]); x.visible = true; });
+    const sets = [r.compileAsync(this.scene, this.camera)];
+    // The clear ice shows what is behind it. For that, three.js first draws the scene into a texture, and drawing
+    // into a texture takes a second set of shaders. Built on first use, they froze the page for seconds.
+    if (!this.o.low) {
+      const texture = new THREE.WebGLRenderTarget(1, 1);
+      for (const never of [this.isleRoot, this.ball.tilt, this.stumps.group, this.props.sets[0].group]) never.visible = false;
+      r.setRenderTarget(texture);
+      sets.push(r.compileAsync(this.scene, this.camera));
+      r.setRenderTarget(null);
+      texture.dispose();
+    }
+    was.forEach(([x, on]) => (x.visible = on));
+    try { await Promise.all(sets); } catch { /* built on first use instead */ }
+  }
+
+  /** Draws every chapter once behind the loading screen, so shadows, shapes and textures are ready when they are needed. */
+  private async rehearse(tick: () => void) {
+    const r = this.renderer;
+    this.rehearsing = true;
+    r.setScissorTest(true); r.setScissor(0, 0, 1, 1); // one pixel is enough
+    for (const T of REHEARSAL) { this.snap(T); tick(); await breath(); }
+    r.setScissorTest(false);
+    this.T = this.target = this.time = this.intro = 0; this.introOn = false; this.stage = -1;
+    this.rehearsing = false;
   }
 
   resize() {
-    const c = this.o.canvas; this.w = c.clientWidth || 1; this.h = c.clientHeight || 1;
-    const a = this.w / this.h;
+    const c = this.o.canvas, w = c.clientWidth || 1, h = c.clientHeight || 1, limit = Math.min(window.devicePixelRatio || 1, this.o.low ? 1.5 : 1.75);
+    // Phones report a new window size whenever the address bar moves, but the canvas keeps its size. Rebuilding
+    // the picture then would cost a frame and undo the lower resolution of slow machines.
+    if (w === this.w && h === this.h && limit === this.limit) return;
+    if (limit !== this.limit) this.limit = this.dpr = limit;
+    this.w = w; this.h = h;
+    const a = w / h;
     this.narrow = a < 0.95;
     this.hh = this.narrow ? clamp(2.35 / a, 4.2, 5.2) : 4.1 * Math.max(1, 1.45 / a);
     this.hw = this.hh * a;
     this.dist = this.hh / Math.tan((this.camera.fov * Math.PI) / 360);
     this.camera.aspect = a; this.camera.updateProjectionMatrix();
-    this.dpr = Math.min(window.devicePixelRatio || 1, this.o.low ? 1.5 : 1.75);
     this.renderer.setPixelRatio(this.dpr); this.renderer.setSize(this.w, this.h, false);
     this.back.u.uAspect.value = a;
   }
@@ -201,7 +239,7 @@ export class Engine {
     this.back.u.uBands.value = ss(LINEUP - 0.2, LINEUP + 0.35, T); this.back.u.uTop.value = n ? 0.6 : 0.64;
     const deep = fill > 0.5 ? THEMES[i1].deep : THEMES[i0].deep;
     const st = fill > 0.55 ? i1 : i0;
-    if (st !== this.stage) { this.stage = st; this.o.onStage(st); }
+    if (st !== this.stage && !this.rehearsing) { this.stage = st; this.o.onStage(st); }
 
     /* ---- camera ---- */
     const isle = ss(ISLAND - 0.4, ISLAND + 0.02, T) * (1 - ss(ISLAND + 0.62, CRICKET - 0.03, T));
@@ -379,7 +417,7 @@ export class Engine {
     if (T > 7.6) { can.group.position.y += this.lift[0] * 0.5; can.body.rotation.y += this.lift[0] * TAU; can.group.rotation.z -= this.lift[0] * 0.07; }
 
     this.renderer.render(this.scene, this.camera);
-    this.o.onFrame?.(this);
+    if (!this.rehearsing) this.o.onFrame?.(this);
   }
   private isleScale() { return this.narrow ? Math.min(this.hh * 0.118, (this.hw * 2 * 0.86) / 7.6) : 0.6; }
   private isleY(isle: number) { return (this.narrow ? this.hh * 0.1 : 0.1) - (1 - isle) * 13; }
